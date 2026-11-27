@@ -1,0 +1,35 @@
+# NemesisWatch (WoW: Forever AddOn)
+
+Ein leichtgewichtiges Open-World-PvP-AddOn für **World of Warcraft: Forever** (`Interface: 16001`), das dich vor Spielern der gegnerischen Fraktion und deinen persönlichen **Nemesis-Gegnern** warnt — inklusive skalierbarer Pixel-Art-Figur.
+
+## Features
+
+- **Animierte Pixel-Figur** (standardmäßig `64×64 px` in Skill-Slot-Größe, stufenlos skalierbar von `36 px` bis `256 px` mit scharfem `NEAREST`-Pixelfilter):
+  - **Ruhig (`IDLE`):** Kleiner Pixel-Ritter hält entspannt Wache.
+  - **Gegnerische Fraktion in Sicht (`ENEMY`):** Der Ritter wedelt warnend mit dem Schwert + Zähler für gespottete Feinde.
+  - **Nemesis entdeckt (`NEMESIS`):** Wechselt zum wütenden Pixel-Kopf mit pulsierendem Rahmen.
+- **Visuelles Warn-Banner & Chat-Warnung**, sobald ein gespeicherter Nemesis in erlaubter Reichweite (~40 Yards Nameplate-Sichtweite / Target / Mouseover) auftaucht.
+- **Optionaler, dezenter Hinweiston** bei Sichtung der gegnerischen Fraktion (3 wählbare In-Game-Töne mit Vorschau).
+- **Automatische & manuelle Nemesis-Erfassung** mit Sieg/Niederlage-Bilanz und letzter bekannter Zone.
+- **Schlachtfeld- & Instanz-Schutz:** Pausiert und blendet sich in BGs (*Warsongschlucht*, *Arathibecken*, *Alteractal*, *The Darkspear Islands*) sowie Dungeons/Raids automatisch komplett aus. Volle Kompatibilität mit Blizzards *Secret Values*-System.
+
+## Installation
+
+Den Ordner `NemesisWatch` kopieren nach:
+
+```text
+World of Warcraft\_forever_\Interface\AddOns\NemesisWatch
+```
+
+*(Tipp: Schalte im Spiel die feindlichen Namensplaketten mit `V` ein, damit Gegner im ~40-Yard-Umkreis automatisch erkannt werden.)*
+
+## Befehle im Spiel
+
+- **Rechtsklick auf die Pixel-Figur** oder `/nw` — Öffnet das Einstellungs-, Listen- und Test-Menü
+- `/nw add [Name] [Notiz]` — Aktuelles Ziel oder benannten Spieler als Nemesis speichern
+- `/nw remove <Name>` — Nemesis von der Liste entfernen
+- `/nw list` — Gespeicherte Nemesis-Bilanz im Chat ausgeben
+- `/nw scale <0.6 - 4.0>` — Größe der Pixel-Figur ändern (alternativ Ecke ziehen oder `Shift + Mausrad`)
+- `/nw sound` — Fraktions-Hinweiston an/aus
+- `/nw lock` — Position & Größe sperren/entsperren
+- `/nw test [idle|enemy|nemesis]` — Vorschau der Animationen, Töne & Warnungen
