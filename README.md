@@ -15,11 +15,21 @@ Ein leichtgewichtiges Open-World-PvP-AddOn für **World of Warcraft: Forever** (
 
 ## Installation
 
-Den Ordner `NemesisWatch` kopieren nach:
+### Option A: Automatisch über WowUp (empfohlen — inkl. Auto-Updates)
+1. Öffne **WowUp** (ab Version 2.24) und wähle oben rechts als Spielclient **World of Warcraft: Forever** aus.
+2. Wechsle zum Reiter **AddOns holen** (*Get Addons*) → klicke oben rechts auf **Von URL installieren** (*Install from URL*).
+3. Füge folgende URL ein und klicke auf **Importieren / Installieren**:
+   ```text
+   https://github.com/Sanx777/NemesisWatch
+   ```
 
-```text
-World of Warcraft\_forever_\Interface\AddOns\NemesisWatch
-```
+### Option B: Manuell per fertiger Release-ZIP (ohne Umbenennen)
+1. Lade unter [**Releases**](https://github.com/Sanx777/NemesisWatch/releases/latest) die Datei **`NemesisWatch-v1.0.0.zip`** herunter.
+2. Entpacke den darin enthaltenen Ordner `NemesisWatch` direkt nach:
+   ```text
+   World of Warcraft\_forever_\Interface\AddOns\
+   ```
+   *(Der Pfad zur `.toc`-Datei lautet danach `...\Interface\AddOns\NemesisWatch\NemesisWatch_Forever.toc`.)*
 
 *(Tipp: Schalte im Spiel die feindlichen Namensplaketten mit `V` ein, damit Gegner im ~40-Yard-Umkreis automatisch erkannt werden.)*
 
