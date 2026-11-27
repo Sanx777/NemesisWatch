@@ -5,6 +5,7 @@ local _, NS = ...
 -- =========================================================
 
 local SOUND_ORDER = { "ping", "whisper", "chime" }
+local THEME_ORDER = { "auto", "alliance", "horde" }
 
 local function CreateCheckbox(parent, label, x, y, getVal, setVal)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
@@ -38,7 +39,7 @@ function NS:InitConfigUI()
     end
 
     local panel = CreateFrame("Frame", "NemesisWatchConfigFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-    panel:SetSize(370, 470)
+    panel:SetSize(370, 502)
     panel:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
     panel:SetFrameStrata("DIALOG")
     panel:SetClampedToScreen(true)
@@ -59,7 +60,6 @@ function NS:InitConfigUI()
         panel:SetBackdropBorderColor(0.85, 0.25, 0.25, 1.0)
     end
 
-    -- Allow closing with ESC
     if UISpecialFrames then
         table.insert(UISpecialFrames, "NemesisWatchConfigFrame")
     end
@@ -114,12 +114,35 @@ function NS:InitConfigUI()
         NS:PlayEnemySound()
     end)
     previewBtn:SetPoint("LEFT", soundBtn, "RIGHT", 6, 0)
-
     panel.soundBtn = soundBtn
+
+    -- Mascot Faction Style Selector (Auto / Alliance Footman / Horde Orc Grunt)
+    local themeLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    themeLabel:SetPoint("TOPLEFT", 18, -172)
+    themeLabel:SetText("Pixel-Figur:")
+
+    local themeBtn = CreateActionButton(panel, "", 241, 22, function(self)
+        local cur = NS.db.mascotTheme or "auto"
+        local nextIdx = 1
+        for i, key in ipairs(THEME_ORDER) do
+            if key == cur then
+                nextIdx = (i % #THEME_ORDER) + 1
+                break
+            end
+        end
+        local nextKey = THEME_ORDER[nextIdx]
+        NS.db.mascotTheme = nextKey
+        self:SetText(NS.THEME_CHOICES[nextKey])
+        if NS.RefreshMascotSprite then
+            NS:RefreshMascotSprite()
+        end
+    end)
+    themeBtn:SetPoint("LEFT", themeLabel, "RIGHT", 18, 0)
+    panel.themeBtn = themeBtn
 
     -- Mascot Size Controls
     local sizeTitle = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    sizeTitle:SetPoint("TOPLEFT", 18, -174)
+    sizeTitle:SetPoint("TOPLEFT", 18, -204)
     sizeTitle:SetText("Größe Pixel-Figur:")
 
     local minusBtn = CreateActionButton(panel, "-", 26, 22, function()
@@ -149,7 +172,7 @@ function NS:InitConfigUI()
     end)
     resetSizeBtn:SetPoint("LEFT", plusBtn, "RIGHT", 8, 0)
 
-    CreateCheckbox(panel, "Pixel-Figur Position & Größe sperren", 12, -200,
+    CreateCheckbox(panel, "Pixel-Figur Position & Größe sperren", 12, -230,
         function() return NS.db.locked end,
         function(v)
             NS.db.locked = v
@@ -159,13 +182,13 @@ function NS:InitConfigUI()
 
     -- Demo / Preview Row
     local demoLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    demoLabel:SetPoint("TOPLEFT", 16, -232)
+    demoLabel:SetPoint("TOPLEFT", 16, -262)
     demoLabel:SetText("Animationen & Warnung testen:")
 
     local demoIdle = CreateActionButton(panel, "Test: Ruhig", 105, 22, function()
         NS:RunDemo("IDLE")
     end)
-    demoIdle:SetPoint("TOPLEFT", 14, -250)
+    demoIdle:SetPoint("TOPLEFT", 14, -280)
 
     local demoEnemy = CreateActionButton(panel, "Test: Fraktion", 112, 22, function()
         NS:RunDemo("ENEMY")
@@ -179,17 +202,17 @@ function NS:InitConfigUI()
 
     -- Quick Add Target / Name Input
     local listHeader = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    listHeader:SetPoint("TOPLEFT", 16, -284)
+    listHeader:SetPoint("TOPLEFT", 16, -314)
     listHeader:SetText("Gespeicherte Nemesis-Gegner:")
 
     local addTargetBtn = CreateActionButton(panel, "+ Ziel merken", 110, 22, function()
         NS:AddCurrentTargetOrName("")
     end)
-    addTargetBtn:SetPoint("TOPRIGHT", -14, -280)
+    addTargetBtn:SetPoint("TOPRIGHT", -14, -310)
 
     local nameBox = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
     nameBox:SetSize(235, 22)
-    nameBox:SetPoint("TOPLEFT", 20, -308)
+    nameBox:SetPoint("TOPLEFT", 20, -338)
     nameBox:SetAutoFocus(false)
     nameBox:SetMaxLetters(64)
 
@@ -206,9 +229,9 @@ function NS:InitConfigUI()
         addNameBtn:Click()
     end)
 
-    -- Nemesis List Container (up to 6 visible rows with scroll offset)
+    -- Nemesis List Container
     local listBox = CreateFrame("Frame", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
-    listBox:SetPoint("TOPLEFT", 14, -336)
+    listBox:SetPoint("TOPLEFT", 14, -366)
     listBox:SetPoint("BOTTOMRIGHT", -14, 14)
     listBox:EnableMouseWheel(true)
     if listBox.SetBackdrop then
@@ -266,6 +289,8 @@ function NS:InitConfigUI()
     panel:SetScript("OnShow", function()
         local choice = NS.SOUND_CHOICES[NS.db.enemySoundChoice or "ping"] or NS.SOUND_CHOICES.ping
         panel.soundBtn:SetText(choice.label)
+        local thKey = NS.db.mascotTheme or "auto"
+        panel.themeBtn:SetText(NS.THEME_CHOICES[thKey] or NS.THEME_CHOICES.auto)
         NS:SyncScaleSlider()
         NS:RefreshConfigList()
     end)
@@ -278,7 +303,7 @@ function NS:SyncScaleSlider()
     if not self.configFrame or not self.configFrame.sizeValText then
         return
     end
-    local sz = self.db.size or 64
+    local sz = NS.db.size or 64
     local pct = math.floor((sz / 64) * 100 + 0.5)
     self.configFrame.sizeValText:SetText(string.format("%dpx (%d%%)", sz, pct))
 end

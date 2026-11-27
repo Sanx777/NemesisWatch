@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.NemesisWatch = NS
 
-NS.VERSION = "1.0.0"
+NS.VERSION = "1.1.0"
 NS.MEDIA_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 
 -- =========================================================
@@ -48,6 +48,7 @@ local DEFAULTS = {
     size = 64, -- Skill-window sized default (64x64), freely scalable 36..256
     locked = false,
     showMascot = true,
+    mascotTheme = "auto", -- "auto" | "alliance" | "horde"
     point = "CENTER",
     relPoint = "CENTER",
     x = 220,
@@ -151,6 +152,27 @@ end
 
 function NS:PlayNemesisSound()
     self:PlaySafeSound(self.NEMESIS_SOUND_ID)
+end
+
+NS.THEME_CHOICES = {
+    auto = "Automatisch (Fraktion)",
+    alliance = "Allianz (Footman)",
+    horde = "Horde (Ork-Grunzer)",
+}
+
+function NS:GetMascotPrefix()
+    local pref = self.db and self.db.mascotTheme or "auto"
+    if pref == "alliance" then
+        return "alliance_"
+    elseif pref == "horde" then
+        return "horde_"
+    end
+    local ok, fac = pcall(UnitFactionGroup, "player")
+    fac = ok and SafeString(fac) or nil
+    if fac == "Horde" then
+        return "horde_"
+    end
+    return "alliance_"
 end
 
 -- =========================================================

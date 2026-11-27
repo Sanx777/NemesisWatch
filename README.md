@@ -4,10 +4,12 @@ Ein leichtgewichtiges Open-World-PvP-AddOn für **World of Warcraft: Forever** (
 
 ## Features
 
-- **Animierte Pixel-Figur** (standardmäßig `64×64 px` in Skill-Slot-Größe, stufenlos skalierbar von `36 px` bis `256 px` mit scharfem `NEAREST`-Pixelfilter):
-  - **Ruhig (`IDLE`):** Kleiner Pixel-Ritter hält entspannt Wache.
-  - **Gegnerische Fraktion in Sicht (`ENEMY`):** Der Ritter wedelt warnend mit dem Schwert + Zähler für gespottete Feinde.
-  - **Nemesis entdeckt (`NEMESIS`):** Wechselt zum wütenden Pixel-Kopf mit pulsierendem Rahmen.
+- **Fraktionsabhängige, animierte Pixel-Figur** (standardmäßig `64×64 px` in Skill-Slot-Größe, stufenlos skalierbar von `36 px` bis `256 px` mit scharfem `NEAREST`-Pixelfilter):
+  - **Allianz:** Eigens gepixelter menschlicher **Fußsoldat (Footman-Stil)** mit Flügelhelm, Turmschild & Schwert.
+  - **Horde:** Eigens gepixelter **Ork-Grunzer (Grunt-Stil)** mit Hörnerhelm, Hauern & schwerer Streitaxt.
+  - **Ruhig (`IDLE`):** Hält entspannt Wache.
+  - **Gegnerische Fraktion in Sicht (`ENEMY`):** Wedelt warnend mit Schwert bzw. Streitaxt + Zähler für gespottete Feinde.
+  - **Nemesis entdeckt (`NEMESIS`):** Wechselt zum passenden wütenden Footman- bzw. Ork-Kopf mit pulsierendem Rahmen.
 - **Visuelles Warn-Banner & Chat-Warnung**, sobald ein gespeicherter Nemesis in erlaubter Reichweite (~40 Yards Nameplate-Sichtweite / Target / Mouseover) auftaucht.
 - **Optionaler, dezenter Hinweiston** bei Sichtung der gegnerischen Fraktion (3 wählbare In-Game-Töne mit Vorschau).
 - **Automatische & manuelle Nemesis-Erfassung** mit Sieg/Niederlage-Bilanz und letzter bekannter Zone.
@@ -24,7 +26,7 @@ Ein leichtgewichtiges Open-World-PvP-AddOn für **World of Warcraft: Forever** (
    ```
 
 ### Option B: Manuell per fertiger Release-ZIP (ohne Umbenennen)
-1. Lade unter [**Releases**](https://github.com/Sanx777/NemesisWatch/releases/latest) die Datei **`NemesisWatch-v1.0.0.zip`** herunter.
+1. Lade unter [**Releases**](https://github.com/Sanx777/NemesisWatch/releases/latest) die aktuelle **`NemesisWatch-v1.1.0.zip`** herunter.
 2. Entpacke den darin enthaltenen Ordner `NemesisWatch` direkt nach:
    ```text
    World of Warcraft\_forever_\Interface\AddOns\

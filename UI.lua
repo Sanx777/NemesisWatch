@@ -6,38 +6,34 @@ local _, NS = ...
 
 local ANIMATIONS = {
     IDLE = {
-        frames = {
-            NS.MEDIA_PATH .. "idle_1.tga",
-            NS.MEDIA_PATH .. "idle_2.tga",
-        },
+        suffixes = { "idle_1.tga", "idle_2.tga" },
         interval = 0.75,
         bgColor = { 0.08, 0.10, 0.15, 0.82 },
         borderColor = { 0.28, 0.36, 0.48, 0.95 },
         statusLabel = "|cff77ccffAlles ruhig|r",
     },
     ENEMY = {
-        frames = {
-            NS.MEDIA_PATH .. "enemy_1.tga",
-            NS.MEDIA_PATH .. "enemy_2.tga",
-            NS.MEDIA_PATH .. "enemy_3.tga",
-            NS.MEDIA_PATH .. "enemy_2.tga",
-        },
+        suffixes = { "enemy_1.tga", "enemy_2.tga", "enemy_3.tga", "enemy_2.tga" },
         interval = 0.14,
         bgColor = { 0.18, 0.11, 0.04, 0.88 },
         borderColor = { 1.00, 0.68, 0.15, 1.00 },
         statusLabel = "|cffffaa22Feindliche Fraktion in der Nähe!|r",
     },
     NEMESIS = {
-        frames = {
-            NS.MEDIA_PATH .. "nemesis_1.tga",
-            NS.MEDIA_PATH .. "nemesis_2.tga",
-        },
+        suffixes = { "nemesis_1.tga", "nemesis_2.tga" },
         interval = 0.18,
         bgColor = { 0.24, 0.04, 0.05, 0.92 },
         borderColor = { 1.00, 0.18, 0.18, 1.00 },
         statusLabel = "|cffff3333NEMESIS IN SICHTWEITE!|r",
     },
 }
+
+local function GetSpritePath(state, frameIdx)
+    local anim = ANIMATIONS[state] or ANIMATIONS.IDLE
+    local prefix = (NS.GetMascotPrefix and NS:GetMascotPrefix()) or "alliance_"
+    local suffix = anim.suffixes[((frameIdx - 1) % #anim.suffixes) + 1]
+    return NS.MEDIA_PATH .. prefix .. suffix
+end
 
 local function SetPixelTexture(tex, path)
     -- NEAREST filtering preserves crisp pixel-art edges at any scale
@@ -84,7 +80,7 @@ function NS:InitUI()
     local sprite = f:CreateTexture(nil, "ARTWORK")
     sprite:SetPoint("TOPLEFT", 4, -4)
     sprite:SetPoint("BOTTOMRIGHT", -4, 4)
-    SetPixelTexture(sprite, ANIMATIONS.IDLE.frames[1])
+    SetPixelTexture(sprite, GetSpritePath("IDLE", 1))
     f.sprite = sprite
 
     -- Enemy count badge (top-right corner)
@@ -246,8 +242,8 @@ function NS:InitUI()
         self.animTimer = self.animTimer + elapsed
         if self.animTimer >= anim.interval then
             self.animTimer = self.animTimer % anim.interval
-            self.animIndex = (self.animIndex % #anim.frames) + 1
-            SetPixelTexture(self.sprite, anim.frames[self.animIndex])
+            self.animIndex = (self.animIndex % #anim.suffixes) + 1
+            SetPixelTexture(self.sprite, GetSpritePath(state, self.animIndex))
         end
 
         self.pulseClock = self.pulseClock + elapsed
@@ -276,6 +272,19 @@ function NS:InitUI()
     self:InitBannerFrame()
     self:ApplyMascotLayout()
     self:UpdateMascotVisualState("IDLE", 0, nil, nil)
+end
+
+function NS:RefreshMascotSprite()
+    if not self.mascotFrame then
+        return
+    end
+    local state = self.visualState or "IDLE"
+    self.mascotFrame.animIndex = 1
+    self.mascotFrame.animTimer = 0
+    SetPixelTexture(self.mascotFrame.sprite, GetSpritePath(state, 1))
+    if self.bannerFrame and self.bannerFrame.icon then
+        SetPixelTexture(self.bannerFrame.icon, GetSpritePath("NEMESIS", 1))
+    end
 end
 
 function NS:ApplyMascotLayout(keepPosition)
@@ -324,11 +333,13 @@ function NS:UpdateMascotVisualState(state, enemyCount, enemiesByKey, nemesesFoun
     end
 
     local anim = ANIMATIONS[state] or ANIMATIONS.IDLE
-    if self.visualState ~= state then
+    local curPrefix = (self.GetMascotPrefix and self:GetMascotPrefix()) or "alliance_"
+    if self.visualState ~= state or self.lastPrefix ~= curPrefix then
         self.visualState = state
+        self.lastPrefix = curPrefix
         f.animIndex = 1
         f.animTimer = 0
-        SetPixelTexture(f.sprite, anim.frames[1])
+        SetPixelTexture(f.sprite, GetSpritePath(state, 1))
 
         if f.SetBackdropColor then
             f:SetBackdropColor(unpack(anim.bgColor))
@@ -378,7 +389,7 @@ function NS:InitBannerFrame()
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetSize(48, 48)
     icon:SetPoint("LEFT", 10, 0)
-    SetPixelTexture(icon, ANIMATIONS.NEMESIS.frames[1])
+    SetPixelTexture(icon, GetSpritePath("NEMESIS", 1))
     b.icon = icon
 
     local title = b:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -403,11 +414,9 @@ function NS:InitBannerFrame()
             return
         end
 
-        -- Alternate angry head sprite in banner
         local frameIdx = (math.floor(self.timer / 0.2) % 2) + 1
-        SetPixelTexture(self.icon, ANIMATIONS.NEMESIS.frames[frameIdx])
+        SetPixelTexture(self.icon, GetSpritePath("NEMESIS", frameIdx))
 
-        -- Fade in & out smoothly
         if self.timer < 0.2 then
             self:SetAlpha(self.timer / 0.2)
         elseif self.timer > (self.duration - 0.8) then
@@ -438,6 +447,7 @@ function NS:ShowNemesisBanner(entry, info)
     end
     b.sub:SetText(detail)
 
+    SetPixelTexture(b.icon, GetSpritePath("NEMESIS", 1))
     b.timer = 0
     b:SetAlpha(0)
     b:Show()
