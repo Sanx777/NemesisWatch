@@ -4,7 +4,7 @@ local _, NS = ...
 -- Right-Click Settings & Nemesis List Window
 -- =========================================================
 
-local SOUND_ORDER = { "ping", "whisper", "chime" }
+local SOUND_ORDER = { "custom", "ping", "whisper", "chime" }
 local THEME_ORDER = { "auto", "alliance", "horde" }
 
 local function CreateCheckbox(parent, label, x, y, getVal, setVal)
@@ -80,11 +80,11 @@ function NS:InitConfigUI()
         function() return NS.db.chatAlert end,
         function(v) NS.db.chatAlert = v end
     )
-    CreateCheckbox(panel, "Warn-Ton bei Nemesis", 12, -88,
+    CreateCheckbox(panel, "Warn-Ton bei Nemesis (Radar-Ping)", 12, -88,
         function() return NS.db.nemesisSound end,
         function(v) NS.db.nemesisSound = v end
     )
-    CreateCheckbox(panel, "Angenehmer Ton bei gegnerischer Fraktion", 12, -112,
+    CreateCheckbox(panel, "Ton bei gegnerischer Fraktion", 12, -112,
         function() return NS.db.enemySound end,
         function(v) NS.db.enemySound = v end
     )
@@ -95,7 +95,7 @@ function NS:InitConfigUI()
     soundLabel:SetText("Fraktions-Ton:")
 
     local soundBtn = CreateActionButton(panel, "", 175, 22, function(self)
-        local cur = NS.db.enemySoundChoice or "ping"
+        local cur = NS.db.enemySoundChoice or "custom"
         local nextIdx = 1
         for i, key in ipairs(SOUND_ORDER) do
             if key == cur then
@@ -287,7 +287,7 @@ function NS:InitConfigUI()
     end)
 
     panel:SetScript("OnShow", function()
-        local choice = NS.SOUND_CHOICES[NS.db.enemySoundChoice or "ping"] or NS.SOUND_CHOICES.ping
+        local choice = NS.SOUND_CHOICES[NS.db.enemySoundChoice or "custom"] or NS.SOUND_CHOICES.custom
         panel.soundBtn:SetText(choice.label)
         local thKey = NS.db.mascotTheme or "auto"
         panel.themeBtn:SetText(NS.THEME_CHOICES[thKey] or NS.THEME_CHOICES.auto)

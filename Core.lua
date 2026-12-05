@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.NemesisWatch = NS
 
-NS.VERSION = "1.1.0"
+NS.VERSION = "1.2.0"
 NS.MEDIA_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 
 -- =========================================================
@@ -57,7 +57,7 @@ local DEFAULTS = {
     chatAlert = true,
     bannerAlert = true,
     enemySound = true,
-    enemySoundChoice = "ping", -- "ping" | "whisper" | "chime"
+    enemySoundChoice = "custom", -- "custom" | "ping" | "whisper" | "chime"
     nemesisSound = true,
 
     autoTrackDeaths = true,
@@ -70,6 +70,10 @@ local DEFAULTS = {
 }
 
 NS.SOUND_CHOICES = {
+    custom = {
+        label = "Custom Alarm (Eigen)",
+        file = NS.MEDIA_PATH .. "enemy_custom.ogg",
+    },
     ping = {
         label = "Sanfter Radar-Ping",
         id = (SOUNDKIT and SOUNDKIT.MAP_PING) or 3175,
@@ -84,7 +88,7 @@ NS.SOUND_CHOICES = {
     },
 }
 
-NS.NEMESIS_SOUND_ID = (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959
+NS.NEMESIS_SOUND_ID = (SOUNDKIT and SOUNDKIT.MAP_PING) or 3175
 
 local function ApplyDefaults(target, defaults)
     for k, v in pairs(defaults) do
@@ -146,8 +150,14 @@ function NS:PlaySafeSound(soundID)
 end
 
 function NS:PlayEnemySound()
-    local choice = self.db and self.SOUND_CHOICES[self.db.enemySoundChoice] or self.SOUND_CHOICES.ping
-    self:PlaySafeSound(choice and choice.id or 3175)
+    local choice = self.db and self.SOUND_CHOICES[self.db.enemySoundChoice] or self.SOUND_CHOICES.custom
+    if choice and choice.file and PlaySoundFile then
+        local ok, willPlay = pcall(PlaySoundFile, choice.file, "Master")
+        if ok and willPlay then
+            return
+        end
+    end
+    self:PlaySafeSound((choice and choice.id) or 3175)
 end
 
 function NS:PlayNemesisSound()
@@ -768,6 +778,11 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
             end
             ApplyDefaults(_G.NemesisWatchDB, DEFAULTS)
             NS.db = _G.NemesisWatchDB
+
+            if not NS.db.migratedCustomSound120 then
+                NS.db.enemySoundChoice = "custom"
+                NS.db.migratedCustomSound120 = true
+            end
 
             if NS.InitUI then
                 NS:InitUI()

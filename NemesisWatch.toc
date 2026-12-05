@@ -3,7 +3,7 @@
 ## Notes: Warns you when PvP Nemeses or opposing faction players are nearby, featuring a scalable pixel-art mascot.
 ## Notes-deDE: Warnt dich optisch, im Chat und mit einer animierten Pixel-Figur vor nahen Feinden und deinen persönlichen Nemesis-Gegnern.
 ## Author: Antigravity
-## Version: 1.1.0
+## Version: 1.2.0
 ## Category: PvP
 ## Category-deDE: PvP
 ## SavedVariables: NemesisWatchDB
