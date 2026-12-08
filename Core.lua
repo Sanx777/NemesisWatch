@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.NemesisWatch = NS
 
-NS.VERSION = "1.2.0"
+NS.VERSION = "1.3.0"
 NS.MEDIA_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 
 -- =========================================================
@@ -311,6 +311,8 @@ NS.demoExpiresAt = 0
 local SIGHTING_TTL = 8.0
 local COMBATANT_TTL = 15.0
 
+local IS_RETAIL_MAINLINE = (WOW_PROJECT_ID ~= nil and WOW_PROJECT_MAINLINE ~= nil and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE)
+
 local function IsInBattlegroundOrInstance()
     if IsInInstance then
         local ok, inInst, instType = pcall(IsInInstance)
@@ -333,6 +335,13 @@ local function IsInBattlegroundOrInstance()
     if UnitInBattleground then
         local ok, bgIndex = pcall(UnitInBattleground, "player")
         if ok and bgIndex ~= nil and not IsSecret(bgIndex) then
+            return true
+        end
+    end
+    -- Auto-pause inside Sanctuary hubs (e.g. Dornogal, Dalaran, Valdrakken, Shattrath) so cities never spam alerts!
+    if GetZonePVPInfo then
+        local okZ, pvpType = pcall(GetZonePVPInfo)
+        if okZ and SafeString(pvpType) == "sanctuary" then
             return true
         end
     end
@@ -382,7 +391,11 @@ function NS:InspectOpposingPlayer(unit)
     theirFaction = okTheirFac and SafeString(theirFaction) or nil
 
     if myFaction and theirFaction then
-        isOpposing = (myFaction ~= theirFaction)
+        if myFaction == "Neutral" or theirFaction == "Neutral" then
+            isOpposing = false
+        else
+            isOpposing = (myFaction ~= theirFaction)
+        end
     else
         local okEnemy, isEnemy = pcall(UnitIsEnemy, "player", unit)
         isOpposing = okEnemy and SafeBool(isEnemy)
@@ -390,6 +403,15 @@ function NS:InspectOpposingPlayer(unit)
 
     if not isOpposing then
         return nil
+    end
+
+    -- On Retail Mainline, ignore peaceful unflagged opposite-faction players when War Mode is off
+    -- (only alert on actually attackable War-Mode / PvP-flagged enemies!)
+    if IS_RETAIL_MAINLINE then
+        local okAtk, canAtk = pcall(UnitCanAttack, "player", unit)
+        if not (okAtk and SafeBool(canAtk)) then
+            return nil
+        end
     end
 
     local okName, rawName, rawRealm = pcall(UnitName, unit)
@@ -759,6 +781,7 @@ end
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+eventFrame:RegisterEvent("ZONE_CHANGED")
 eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 eventFrame:RegisterEvent("UPDATE_BATTLEFIELD_STATUS")
 eventFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
@@ -793,7 +816,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
 
             NS:Print("geladen! Rechtsklick auf die Pixel-Figur oder |cffffd100/nw|r für Einstellungen & Tests.")
         end
-    elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" or event == "UPDATE_BATTLEFIELD_STATUS" then
+    elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "UPDATE_BATTLEFIELD_STATUS" then
         if event ~= "UPDATE_BATTLEFIELD_STATUS" or IsInBattlegroundOrInstance() then
             wipe(NS.activePlates)
             wipe(NS.recentSightings)

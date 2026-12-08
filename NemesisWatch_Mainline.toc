@@ -1,0 +1,14 @@
+## Interface: 120107
+## Title: NemesisWatch |cFFFF4444[PvP Radar]|r
+## Notes: Warns you when PvP Nemeses or opposing faction players are nearby, featuring a scalable pixel-art mascot (Retail & Forever).
+## Notes-deDE: Warnt dich optisch, im Chat und mit einer animierten Pixel-Figur vor nahen Feinden und deinen persönlichen Nemesis-Gegnern (Retail & Forever).
+## Author: Antigravity
+## Version: 1.3.0
+## Category: PvP
+## Category-deDE: PvP
+## SavedVariables: NemesisWatchDB
+## IconTexture: Interface\AddOns\NemesisWatch\Media\icon.png
+
+Core.lua
+UI.lua
+Config.lua
